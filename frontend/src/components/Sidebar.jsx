@@ -31,6 +31,9 @@ const Sidebar = () => {
             <NavLink to="/admin/bookings" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
               🎟️ All Bookings
             </NavLink>
+            <NavLink to="/admin/verify-ticket" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+              ✅ Verify Ticket
+            </NavLink>
           </>
         )}
 
@@ -44,6 +47,9 @@ const Sidebar = () => {
             </NavLink>
             <NavLink to="/organizer/create-event" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
               ➕ Create Event
+            </NavLink>
+            <NavLink to="/organizer/verify-ticket" className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}>
+              ✅ Verify Ticket
             </NavLink>
           </>
         )}

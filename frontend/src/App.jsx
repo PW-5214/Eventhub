@@ -26,6 +26,7 @@ import OrganizerEvents from './pages/organizer/OrganizerEvents';
 import CreateEvent from './pages/organizer/CreateEvent';
 import EditEvent from './pages/organizer/EditEvent';
 import EventAttendees from './pages/organizer/EventAttendees';
+import VerifyTicket from './pages/organizer/VerifyTicket';
 
 // Attendee Pages
 import AttendeeDashboard from './pages/attendee/AttendeeDashboard';
@@ -63,6 +64,7 @@ function App() {
                 <Route path="events" element={<AdminEvents />} />
                 <Route path="pending-events" element={<AdminPendingEvents />} />
                 <Route path="bookings" element={<AdminBookings />} />
+                <Route path="verify-ticket" element={<VerifyTicket />} />
               </Route>
 
               {/* Organizer Protected Routes */}
@@ -79,6 +81,7 @@ function App() {
                 <Route path="create-event" element={<CreateEvent />} />
                 <Route path="edit-event/:id" element={<EditEvent />} />
                 <Route path="events/:id/attendees" element={<EventAttendees />} />
+                <Route path="verify-ticket" element={<VerifyTicket />} />
               </Route>
 
               {/* Attendee Protected Routes */}

@@ -13,11 +13,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class BookingService {
 
     private final BookingRepository bookingRepository;
@@ -168,6 +170,58 @@ public class BookingService {
                 .collect(Collectors.toList());
     }
 
+    public BookingResponse verifyTicket(String bookingReference, String userEmail) {
+        if (bookingReference == null || bookingReference.trim().isEmpty()) {
+            throw new BadRequestException("Booking reference is required");
+        }
+
+        Booking booking = bookingRepository.findByBookingReference(bookingReference.trim())
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with reference: " + bookingReference.trim()));
+
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
+
+        boolean isOrganizer = booking.getEvent().getOrganizer().getId().equals(user.getId());
+        boolean isAdmin = user.getRole() == Role.ADMIN;
+        if (!isOrganizer && !isAdmin) {
+            throw new UnauthorizedException("You are not authorized to verify tickets for this event");
+        }
+
+        return mapToResponse(booking);
+    }
+
+    @Transactional
+    public BookingResponse checkInTicket(String bookingReference, String userEmail) {
+        if (bookingReference == null || bookingReference.trim().isEmpty()) {
+            throw new BadRequestException("Booking reference is required");
+        }
+
+        Booking booking = bookingRepository.findByBookingReference(bookingReference.trim())
+                .orElseThrow(() -> new ResourceNotFoundException("Ticket not found with reference: " + bookingReference.trim()));
+
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
+
+        boolean isOrganizer = booking.getEvent().getOrganizer().getId().equals(user.getId());
+        boolean isAdmin = user.getRole() == Role.ADMIN;
+        if (!isOrganizer && !isAdmin) {
+            throw new UnauthorizedException("You are not authorized to check in tickets for this event");
+        }
+
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new BadRequestException("Cannot check in a cancelled ticket");
+        }
+
+        if (Boolean.TRUE.equals(booking.getCheckedIn())) {
+            throw new BadRequestException("Ticket has already been checked in");
+        }
+
+        booking.setCheckedIn(true);
+        booking.setCheckedInAt(LocalDateTime.now());
+        Booking updated = bookingRepository.save(booking);
+        return mapToResponse(updated);
+    }
+
     public BookingResponse mapToResponse(Booking booking) {
         BookingResponse response = new BookingResponse();
         response.setId(booking.getId());
@@ -188,6 +242,8 @@ public class BookingService {
         response.setTotalAmount(booking.getTotalAmount());
         response.setBookingDate(booking.getBookingDate());
         response.setStatus(booking.getStatus());
+        response.setCheckedIn(Boolean.TRUE.equals(booking.getCheckedIn()));
+        response.setCheckedInAt(booking.getCheckedInAt());
         return response;
     }
 }

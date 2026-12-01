@@ -10,11 +10,13 @@ import com.eventhub.repository.BookingRepository;
 import com.eventhub.repository.EventRepository;
 import com.eventhub.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class OrganizerService {
 
     private final UserRepository userRepository;

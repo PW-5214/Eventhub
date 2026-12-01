@@ -178,4 +178,48 @@ class BookingServiceTest {
 
         assertTrue(ex.getMessage().contains("already been cancelled"));
     }
+
+    @Test
+    void testVerifyAndCheckInTicketSuccess() {
+        Booking booking = new Booking();
+        booking.setId(101L);
+        booking.setBookingReference("BK-VERIFY-1");
+        booking.setAttendee(attendee);
+        booking.setEvent(approvedEvent);
+        booking.setQuantity(2);
+        booking.setTotalAmount(new BigDecimal("200.00"));
+        booking.setStatus(BookingStatus.CONFIRMED);
+        booking.setCheckedIn(false);
+
+        when(bookingRepository.findByBookingReference("BK-VERIFY-1")).thenReturn(Optional.of(booking));
+        when(userRepository.findByEmail("jane@example.com")).thenReturn(Optional.of(organizer));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        BookingResponse verified = bookingService.verifyTicket("BK-VERIFY-1", "jane@example.com");
+        assertFalse(verified.isCheckedIn());
+        assertEquals(BookingStatus.CONFIRMED, verified.getStatus());
+
+        BookingResponse checkedIn = bookingService.checkInTicket("BK-VERIFY-1", "jane@example.com");
+        assertTrue(checkedIn.isCheckedIn());
+        assertNotNull(checkedIn.getCheckedInAt());
+    }
+
+    @Test
+    void testCheckInCancelledTicketThrowsException() {
+        Booking booking = new Booking();
+        booking.setId(102L);
+        booking.setBookingReference("BK-CANCELLED-1");
+        booking.setAttendee(attendee);
+        booking.setEvent(approvedEvent);
+        booking.setStatus(BookingStatus.CANCELLED);
+
+        when(bookingRepository.findByBookingReference("BK-CANCELLED-1")).thenReturn(Optional.of(booking));
+        when(userRepository.findByEmail("jane@example.com")).thenReturn(Optional.of(organizer));
+
+        BadRequestException ex = assertThrows(BadRequestException.class, () ->
+                bookingService.checkInTicket("BK-CANCELLED-1", "jane@example.com")
+        );
+
+        assertTrue(ex.getMessage().contains("cancelled"));
+    }
 }

@@ -32,3 +32,6 @@ yarn-error.log*
 # Maven local repo / wrapper dists
 .m2/
 maven/
+
+# Archives
+*.zip

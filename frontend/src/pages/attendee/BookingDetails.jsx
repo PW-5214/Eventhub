@@ -108,6 +108,15 @@ const BookingDetails = () => {
             </span>
           </div>
 
+          <div className="receipt-item">
+            <span className="receipt-label">Check-In Status:</span>
+            <span className="receipt-value">
+              {booking.checkedIn
+                ? `✅ Checked In (${new Date(booking.checkedInAt).toLocaleString()})`
+                : 'Not Checked In'}
+            </span>
+          </div>
+
           <div className="receipt-item" style={{ borderTop: '2px dashed #e2e8f0', paddingTop: '1rem' }}>
             <span className="receipt-label" style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>Total Amount Paid:</span>
             <span className="receipt-value" style={{ fontSize: '1.3rem', fontWeight: 'bold', color: 'var(--primary)' }}>

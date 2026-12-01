@@ -243,3 +243,125 @@ npm run dev
    - Built-in smoke script tests the full flow: login -> register -> event submission (PENDING) -> admin approval (APPROVED) -> attendee booking -> capacity reduction -> booking cancellation -> capacity restoration -> admin dashboard statistics.
 3. **Frontend Production Build**:
    - Built and tested with Vite: zero syntax or packaging errors.
+
+---
+
+## 💡 Running in IntelliJ IDEA (Recommended for Development)
+
+### Prerequisites
+- IntelliJ IDEA (Community or Ultimate)
+- JDK 21 installed (e.g., at `C:\Program Files\Java\jdk-21.0.11`)
+- MySQL 8.x running on port 3306
+
+---
+
+### Step 1: Open the Backend Project
+1. Open **IntelliJ IDEA**.
+2. Click **File → Open**.
+3. Navigate to and select the **`eventhub`** subfolder (the one containing `pom.xml`):
+   ```
+   c:\Users\prath\Downloads\eventhub\eventhub
+   ```
+   > ⚠️ Open the **`eventhub` subfolder**, NOT the root `eventhub` folder. IntelliJ needs to find `pom.xml` at the root of the opened directory.
+
+4. When prompted **"Trust and Open Maven Project?"**, click **Trust Project**.
+5. IntelliJ will auto-import the Maven dependencies. Wait for the **"Indexing…"** status bar to clear (bottom right).
+
+---
+
+### Step 2: Set the JDK
+1. Go to **File → Project Structure** (Ctrl+Alt+Shift+S).
+2. Under **Project**, set **SDK** to `JDK 21`.
+3. Set **Language level** to `21`.
+4. Click **Apply → OK**.
+
+---
+
+### Step 3: Enable Annotation Processing (for Lombok)
+1. Go to **File → Settings** (Ctrl+Alt+S).
+2. Navigate to **Build, Execution, Deployment → Compiler → Annotation Processors**.
+3. Check **Enable annotation processing**.
+4. Click **Apply → OK**.
+
+---
+
+### Step 4: Run the Spring Boot Application
+A pre-configured **Run Configuration** is included at `.idea/runConfigurations/EventhubApplication.xml`.
+
+IntelliJ will auto-detect it. You should see **EventhubApplication** in the top-right run dropdown.
+
+To run:
+- Click the **green ▶ Run button** (Shift+F10), OR
+- Open `src/main/java/com/eventhub/EventhubApplication.java` and click the green ▶ gutter icon next to the `main` method.
+
+The server starts at **http://localhost:8080**.  
+On first boot, the admin account is seeded automatically:
+
+| Email | Password |
+|---|---|
+| `admin@eventhub.com` | `Admin@123` |
+
+---
+
+### Step 5: Configure MySQL Credentials (If Different From Defaults)
+The default credentials in `application.properties` are:
+```
+DB:       eventhub_db
+Username: root
+Password: Prathmesh@1234
+```
+
+If your MySQL password is different, either:
+
+**Option A — Edit `application.properties` directly:**
+```properties
+spring.datasource.password=YourActualPassword
+```
+
+**Option B — Set Environment Variables in Run Configuration:**
+1. In IntelliJ, click **Edit Configurations…** (top-right dropdown).
+2. Select **EventhubApplication**.
+3. Under **Environment variables**, add:
+   ```
+   DB_PASSWORD=YourActualPassword
+   ```
+4. Click **OK**.
+
+---
+
+### Step 6: Run the React Frontend
+Open a **Terminal** (inside IntelliJ or any terminal):
+```bash
+cd c:\Users\prath\Downloads\eventhub\frontend
+npm install
+npm run dev
+```
+The Vite development server starts at **http://localhost:5173**.
+
+The frontend auto-proxies all `/api` requests to `http://localhost:8080` via `vite.config.js` — no CORS configuration is needed during development.
+
+---
+
+### IntelliJ IDEA Tips
+
+| Tip | How |
+|---|---|
+| View running server logs | **Run** tab at the bottom of IntelliJ |
+| Stop the server | Click the ■ **Stop** button in the Run tab |
+| Restart after a code change | Click ↺ **Rerun** or Shift+F10 |
+| Hot-reload (simple changes) | Spring DevTools is NOT included intentionally — restart manually for clean behavior |
+| View database tables | Use IntelliJ's **Database** tab (right side) → Add MySQL datasource with `localhost:3306/eventhub_db` |
+| Run tests | Right-click `src/test` → **Run 'All Tests'** |
+
+---
+
+### Troubleshooting in IntelliJ
+
+| Problem | Fix |
+|---|---|
+| `Cannot resolve symbol` errors on entities | Maven re-sync: right-click `pom.xml` → **Maven → Reload project** |
+| Port 8080 already in use | Kill the existing process: `netstat -ano \| findstr :8080`, then `taskkill /PID <pid> /F` |
+| MySQL connection refused | Ensure MySQL service is running: open **Services** in Windows and start **MySQL80** |
+| `Access denied for user 'root'` | Double-check password in `application.properties` or set `DB_PASSWORD` environment variable |
+| Frontend `ENOENT` errors | Run `npm install` again inside the `frontend` folder |
+| Annotation processing errors | Re-enable annotation processing in Settings → Compiler → Annotation Processors |

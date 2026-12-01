@@ -21,6 +21,16 @@ export const bookingService = {
     return response.data;
   },
 
+  async verifyTicket(reference) {
+    const response = await api.get(`/bookings/verify/${encodeURIComponent(reference.trim())}`);
+    return response.data;
+  },
+
+  async checkInTicket(reference) {
+    const response = await api.put(`/bookings/check-in/${encodeURIComponent(reference.trim())}`);
+    return response.data;
+  },
+
   async getEventBookings(eventId) {
     const response = await api.get(`/organizer/events/${eventId}/bookings`);
     return response.data;

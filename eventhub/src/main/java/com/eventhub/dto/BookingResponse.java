@@ -20,6 +20,8 @@ public class BookingResponse {
     private BigDecimal totalAmount;
     private LocalDateTime bookingDate;
     private BookingStatus status;
+    private boolean checkedIn;
+    private LocalDateTime checkedInAt;
 
     public BookingResponse() {
     }
@@ -134,5 +136,21 @@ public class BookingResponse {
 
     public void setStatus(BookingStatus status) {
         this.status = status;
+    }
+
+    public boolean isCheckedIn() {
+        return checkedIn;
+    }
+
+    public void setCheckedIn(boolean checkedIn) {
+        this.checkedIn = checkedIn;
+    }
+
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public void setCheckedInAt(LocalDateTime checkedInAt) {
+        this.checkedInAt = checkedInAt;
     }
 }

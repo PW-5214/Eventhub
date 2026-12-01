@@ -36,6 +36,10 @@ public class Booking {
     @Column(nullable = false)
     private BookingStatus status;
 
+    private Boolean checkedIn = false;
+
+    private LocalDateTime checkedInAt;
+
     public Booking() {
     }
 
@@ -109,5 +113,21 @@ public class Booking {
 
     public void setStatus(BookingStatus status) {
         this.status = status;
+    }
+
+    public Boolean getCheckedIn() {
+        return checkedIn;
+    }
+
+    public void setCheckedIn(Boolean checkedIn) {
+        this.checkedIn = checkedIn;
+    }
+
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public void setCheckedInAt(LocalDateTime checkedInAt) {
+        this.checkedInAt = checkedInAt;
     }
 }

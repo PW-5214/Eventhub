@@ -53,6 +53,14 @@ const EventAttendees = () => {
         </span>
       ),
     },
+    {
+      header: 'Check-In',
+      render: (row) => (
+        row.checkedIn
+          ? <span className="badge badge-approved">Checked In</span>
+          : <span className="badge badge-pending">Pending</span>
+      ),
+    },
   ];
 
   return (
